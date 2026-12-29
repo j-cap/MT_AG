@@ -1,0 +1,10 @@
+\section{Evidence supporting the current approach}
+P2A--P2F established three findings before P2G introduced continuing global information:
+\begin{itemize}
+\item \textbf{Ranges improve relative geometry.} Full communication gives mean four-node shape RMSE about 0.046 m, but absolute fleet and centroid RMSE remain about 1.058 and 1.056 m. More ranges alone do not supply a continuing global observation.
+\item \textbf{Cyclic scheduling is a strong baseline.} At 360 attempts, information selection improves mean shape error over cyclic by only 3.56 mm, with a paired interval including zero. Its score targeted shape uncertainty; selection for absolute accuracy still requires evaluation.
+\item \textbf{Quality and reliability matter.} Tested inertial degradation prevents the mean 10 cm shape target even at full ranging. Gating positive outliers reduces cyclic shape RMSE from 0.2955 to 0.0838 m at 360 attempts, while persistent bias can make gated information selection worse than cyclic.
+\end{itemize}
+These four-node shape results differ from the three-node absolute scores below. Reliability stresses used one budget without a continuing reference, so their gains cannot be assumed to transfer unchanged.
+
+P2F consolidates 88 designs and 1760 distinct seed records without new simulations. It verifies repeated endpoints and keeps sensor, covariance, reliability, and timing assumptions explicit. Its conditional frontiers support baseline choices, but do not establish an optimum for globally referenced cooperation.

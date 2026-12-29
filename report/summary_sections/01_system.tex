@@ -1,36 +1,28 @@
-\section{System and estimator}
-
-\subsection{Hardware-oriented state and measurements}
-The thesis estimator uses the planar state
+\section{Estimator, measurements, and evaluation}
+For each node $i$, the planar state is
 \begin{equation}
-    \bm{x}_k=
-    \begin{bmatrix}
-        p_{x,k} & p_{y,k} & v_{x,k} & v_{y,k} & \psi_k
-    \end{bmatrix}^{\top},
+\bm x_{i,k}=[p_{x,i,k},p_{y,i,k},v_{x,i,k},v_{y,i,k},\psi_{i,k}]^\top.
 \end{equation}
-with body-frame accelerometer measurements, yaw rate, and UWB range as sensor inputs. The inertial mechanization rotates horizontal body-frame acceleration into the navigation frame and integrates velocity, position, and yaw:
+The joint EKF propagates all states using body-frame acceleration and yaw-rate measurements, retaining covariance between nodes. UWB and global-position observations have the models
 \begin{align}
-    \psi_{k+1} &= \mathrm{wrap}\!\left(\psi_k+\omega_{z,k}\Delta t\right),\\
-    \bm{v}_{k+1} &= \bm{v}_k+\bm{a}^{n}_k\Delta t,\\
-    \bm{p}_{k+1} &= \bm{p}_k+\bm{v}_k\Delta t+\tfrac12\bm{a}^{n}_k\Delta t^2.
+z_{ij,k}&=\|\bm p_{i,k}-\bm p_{j,k}\|_2+\nu_{ij,k},\\
+\bm z^r_k&=\bm p_{1,k}+\bm\epsilon^r_k,
+\qquad \operatorname{cov}(\bm\epsilon^r_k)=R^r_k.
 \end{align}
+Only node 1's position is externally observed. Its velocity and yaw remain estimates. An available report conditions the full joint Gaussian using its stated covariance before scheduled UWB updates. Between reports the estimator propagates uncertainty. The ideal reference is implemented as an exact position constraint. Bias states are not estimated in this five-state model.
 
-For an auxiliary node at known position $\bm{p}_{A,k}$, the UWB model is
+The benchmark uses four smooth paths, six links, and a 60 s duration. Initial positions and yaw are known; initial velocity errors have standard deviation 0.05 m/s per axis. IMU sampling is 100 Hz and UWB opportunities are at most 10 Hz per pair. Acceleration and yaw-rate white-noise standard deviations are 0.02 m/s$^2$ and 0.001 rad/s. Clean UWB noise has standard deviation 0.12 m. Bias realizations and EKF process settings remain matched to P2A, specified in \texttt{configs/phase2a.yaml}.
+
+\paragraph{Absolute accuracy.}
+All headline global-reference comparisons score the same non-reference set $\mathcal S=\{2,3,4\}$, including the control without continuing reference information. For error $\bm e_{i,k}=\hat{\bm p}_{i,k}-\bm p_{i,k}$, fleet RMSE is
 \begin{equation}
-    z_k=\lVert\bm{p}_k-\bm{p}_{A,k}\rVert_2+\nu_k.
+E_{\mathrm{abs}}=\sqrt{\frac{1}{3T}\sum_{k=0}^{T-1}\sum_{i\in\mathcal S}\|\bm e_{i,k}\|^2}.
 \end{equation}
-A bootstrap particle filter propagates candidate states using the IMU and reweights them with the range likelihood.
+Worst-node RMSE and centroid error are also reported. Relative-shape error centers the estimated and true positions on their respective three-node centroids. Per run,
+$E_{\mathrm{abs}}^2=E_{\mathrm{centroid}}^2+E_{\mathrm{shape}}^2$.
+No global alignment is applied. Excluding node 1 prevents its improved position from mechanically lowering the fleet score.
 
-\subsection{Why global pose is difficult}
-If the initial pose is approximately known, the filter operates locally and UWB mainly corrects inertial position drift. If initial position and yaw are unknown, one range measurement describes an annulus rather than a unique point. Over time, target and peer motion can remove that ambiguity, but only if the relative geometry contains enough information.
+\paragraph{Communication and uncertainty.}
+The cost vector is $(N_{\mathrm{UWB}}^{\mathrm{attempt}},N_r^{\mathrm{update}})$. Failed or rejected ranges still consume an attempt. Reference acquisition and delivery may have different costs and are not represented by a measured energy model yet. A weighted total, $C=c_uN_{\mathrm{UWB}}^{\mathrm{attempt}}+c_rN_r^{\mathrm{update}}$, will require justified weights or a sensitivity analysis over their ratio.
 
-Pairwise mobile ranges and inertial increments also do not automatically define an absolute world frame: global translation/rotation gauge freedoms remain unless a reference convention, known initial condition, or globally known node trajectory is supplied. Phase~1 therefore uses controlled globally known auxiliary trajectories to separate geometric observability from particle-filter approximation effects.
-
-\subsection{Paper-level reproduction branch}
-To understand the AACOPF mechanism proposed by Han et al.~\cite{han2020cooperative}, a separate paper-level model is also used:
-\begin{equation}
-    \bm{x}^{\mathrm{paper}}=[x,y,\phi]^\top,
-    \qquad
-    \bm{u}^{\mathrm{paper}}=[\Delta L,\Delta\phi]^\top.
-\end{equation}
-This branch is intentionally separated from the raw-IMU hardware-oriented estimator. It allows the particle-management mechanism to be evaluated without conflating it with additional velocity-state initialization issues.
+Statistics use 20 matched seeds. Standard deviations and empirical p95 values describe seed-level trajectory RMSE, rather than instantaneous-error percentiles or deployment guarantees. Paired bootstrap 95\% intervals use 30000 resamples and are descriptive, without multiple-comparison adjustment. A 0.10 m absolute fleet target is a provisional benchmark criterion. Mean and p95 crossings, and the number of passing seeds, are kept distinct.

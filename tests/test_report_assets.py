@@ -37,7 +37,8 @@ def test_condensed_report_reuses_shared_figures():
         path.read_text() for path in sorted((REPORT / "summary_sections").glob("*.tex"))
     )
     assert "summary_figures" not in summary_text
-    assert "figures/phase1/" in summary_text
+    assert "figures/phase2/" in summary_text
+    assert "figures/phase1/" not in summary_text
 
 
 def test_detailed_report_no_longer_duplicates_visual_summary():

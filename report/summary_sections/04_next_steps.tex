@@ -1,0 +1,9 @@
+\section{Next step: allocate global information and ranging effort}
+The objective is fixed: optimize \textbf{absolute accuracy with an uncertain, intermittently available, and costly global reference}. P2A--P2G are complete. The following studies remain planned:
+\begin{enumerate}
+\item \textbf{P3A --- reference requirements.} At 1 Hz, compare position-noise standard deviations $0,0.10,0.30$ m per axis. At 0.10 m noise, compare $0.2,1,5$ Hz. These five services, four cyclic UWB budgets ($180,360,720,3600$), and 20 matched seeds give 400 runs, with overlapping P2G cases used as checks. Add longer and later outages at selected operating points. Compare the benefit of extra reports versus extra ranges for a stated cost ratio.
+\item \textbf{P3B --- absolute-accuracy link selection.} Compare predicted absolute-position covariance reduction against cyclic at matched reference service, opportunities, and attempts. Policy inputs must exclude true errors and future measurements.
+\item \textbf{P3C --- adaptive timing.} Decide when to range or request/distribute reference updates, and compare with fixed-rate policies using justified costs.
+\item \textbf{P3D --- held-out validation.} Freeze tuning before testing independent seeds, paths, reference outages, and range corruption. Retain worst-node and variability diagnostics.
+\end{enumerate}
+P3A is the immediate next experiment. Adaptive scheduling has not yet been validated.

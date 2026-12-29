@@ -1,12 +1,10 @@
-\section{Problem and thesis objective}
+\section{Objective and application}
+The project targets \textbf{globally referenced cooperation}: several moving nodes carry an inertial measurement unit (IMU) and a UWB transceiver, while one node additionally supplies global position observations. Those observations have finite accuracy and availability. Pairwise ranging allows the other nodes to benefit from the reference without equipping every node with the same global positioning source.
 
-The thesis studies collaborative localization of mobile assets using inertial measurements and ultra-wideband (UWB) ranging. An IMU is available at high rate and requires no external infrastructure, but dead reckoning drifts. UWB ranges can correct that drift, but every range exchange consumes communication time and energy and may be degraded by geometry, packet loss, or non-line-of-sight propagation.
-
-The long-term research question is therefore:
+The research question is:
 \begin{quote}
-How much UWB communication and collaboration is actually necessary to retain acceptable localization accuracy?
+How should reference updates and pairwise UWB exchanges be allocated to obtain the best absolute localization accuracy under communication constraints?
 \end{quote}
+The decisions are when to obtain or distribute a reference update, when to range, and which pair to range. The reference source and delivery mechanism must ultimately be specified by the application. Until transaction costs are measured or otherwise justified, UWB attempts and reference updates are reported separately.
 
-The intended system consists of multiple mobile nodes equipped with IMUs and UWB radios. Nodes may range to one another rather than relying on a dense fixed-anchor infrastructure. This motivates two related questions: \emph{when} should a node request a range, and \emph{which peer} should it range to? The final thesis contribution is expected to connect localization accuracy with communication load and, after hardware characterization, energy consumption.
-
-Before communication can be reduced intelligently, the localization problem itself must be understood. Phase~1 therefore establishes the estimator baseline, the geometric conditions required for global localization, and the practical limitations of particle-based global-pose acquisition. The full research report contains all implementation choices, negative results, sweeps, and reproduction details. This condensed document retains only the evidence needed to understand the current scientific story.
+Earlier unknown-pose studies motivated separating global acquisition from tracking. This benchmark uses known initial poses and a joint extended Kalman filter (EKF). Han et al.'s moving global auxiliary provides related application context~\cite{han2020cooperative}. Detailed Phase-1 particle-filter and AACOPF studies remain in the full report.

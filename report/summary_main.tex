@@ -1,26 +1,26 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=2.1cm]{geometry}
 \usepackage{amsmath,amssymb,bm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{siunitx}
-\usepackage{graphicx}
+\usepackage{booktabs,array,graphicx}
 \usepackage{hyperref}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{enumitem}
 \setlist{nosep}
-\title{Collaborative UWB--IMU Localization\\Condensed Research Summary}
+\setlist[itemize]{label=$\bullet$}
+\setlength{\emergencystretch}{1em}
+\title{Globally Referenced Cooperative UWB--IMU Localization\\\large Accuracy, Reference Availability, and Communication Cost}
 \author{Master Thesis Project MT\_AG}
-\date{\today}
+\date{Research summary: P2A--P2G completed}
 \begin{document}
 \maketitle
-\tableofcontents
+\begin{abstract}
+This project studies absolute localization through IMUs, pairwise UWB ranges, and a moving global position reference. At 360 UWB attempts over 60 s, exact reference position reduces mean absolute RMSE on the other three nodes from 1.061 to 0.118 m; noisy 1 Hz reports give 0.131 m. The completed benchmark motivates communication allocation that accounts for reference uncertainty, availability, and cost. Adaptive scheduling remains to be validated.
+\end{abstract}
 \input{summary_sections/00_problem}
 \input{summary_sections/01_system}
-\input{summary_sections/02_phase1_strategy}
-\input{summary_sections/03_core_results}
-\input{summary_sections/04_synthesis}
-\input{summary_sections/05_phase2}
+\input{summary_sections/02_current_evidence}
+\input{summary_sections/03_global_reference}
+\input{summary_sections/04_next_steps}
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}

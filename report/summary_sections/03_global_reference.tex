@@ -1,0 +1,81 @@
+\section{P2G: the value and limitations of a continuing reference}
+P2G evaluates four reference cases at cyclic UWB budgets $0,180,360,720,3600$, giving 400 simulations over the same 20 seeds. The IMU and UWB realizations, paths, initialization errors, and UWB schedule are matched across reference cases. All UWB observations are clean, received, and accepted. No range gate is used.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Reference case & Rate (Hz) & Updates & Position information\\
+\midrule
+No continuing reference & 0 & 0 & Known initial pose only\\
+Exact & 100 & 6000 & Exact node-1 position\\
+Noisy & 1 & 60 & Gaussian, 0.10 m per axis\\
+Noisy with outage & 1 & 50 & Same reports, absent in $[20,30)$ s\\
+\bottomrule
+\end{tabular}
+\caption{Reference services over 60 s. Counts exclude initialization. Noisy reports occur at integer seconds and resume at 30 s after the outage. UWB and IMU continue throughout.}
+\label{tab:short_reference}
+\end{table}
+
+Noisy position reports use $R^r=0.01I_2$ m$^2$ and an independent RNG stream. The outage case reuses the same available noisy reports. Exact 100 Hz position is an ideal information benchmark. Its comparison with noisy 1 Hz reports changes both noise and rate, so it cannot isolate either effect. The source and network that acquire or distribute reference positions are not simulated.
+
+\subsection{Absolute accuracy improves mainly through centroid correction}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+At 360 UWB attempts & Fleet mean $\pm$ SD & Centroid & Shape & Worst\\
+& \multicolumn{4}{c}{Position RMSE on nodes 2--4 (m)}\\
+\midrule
+No continuing reference & $1.0613\pm0.4488$ & 1.0576 & 0.0766 & 1.0803\\
+Exact & $0.1183\pm0.0243$ & 0.0893 & 0.0763 & 0.1391\\
+Noisy 1 Hz & $0.1313\pm0.0261$ & 0.1041 & 0.0779 & 0.1519\\
+Noisy with outage & $0.1319\pm0.0259$ & 0.1047 & 0.0779 & 0.1517\\
+\bottomrule
+\end{tabular}
+\caption{Matched three-node comparison. Centroid, shape, and worst columns are means over seeds. Reference-update costs differ as shown in Table~\ref{tab:short_reference}.}
+\label{tab:short_accuracy}
+\end{table}
+
+At 360 attempts, exact reference reduces mean absolute RMSE by 0.9430 m, or about 88.9\%. Its paired case-minus-control 95\% interval is $[-1.1409,-0.7614]$ m. Every reference case improves absolute RMSE in every seed at every positive tested UWB budget. With zero UWB, however, nodes 2--4 have byte-identical histories across all cases, with mean fleet RMSE 2.3198 m: external information must be connected to the other nodes to benefit them.
+
+The centroid reduction explains most of the gain. At 360 attempts, exact reference changes shape by only $-0.31$ mm, with paired interval $[-2.73,1.95]$ mm. The reference therefore addresses a different limitation from improving already accurate relative geometry. At full communication, mean absolute RMSE is 1.0585 m without a continuing reference, 0.0604 m with exact reference, and 0.0851 m with noisy reports.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/phase2/p2g_budget_curves.pdf}
+\caption{Conditional mean accuracy on the same three non-reference nodes. Reference service differs between curves, so equal UWB attempts do not mean equal total cost. The logarithmic axis omits zero UWB; connecting segments do not imply tested intermediate budgets.}
+\label{fig:short_budget}
+\end{figure}
+
+\subsection{Target attainment and availability}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Reference case & Mean target & p95 target & Passing seeds$^*$ & Full p95 (m)\\
+\midrule
+No continuing reference & --- & --- & --- & 1.6405\\
+Exact & 720 & 3600 & 10/20 & 0.0713\\
+Noisy 1 Hz & 3600 & --- & 17/20 & 0.1048\\
+Noisy with outage & 3600 & --- & 16/20 & 0.1096\\
+\bottomrule
+\end{tabular}
+\caption{Smallest tested UWB budget meeting the provisional 0.10 m absolute fleet criterion. $^*$Passing seeds at the mean-target budget. A dash means no crossing among tested budgets.}
+\label{tab:short_target}
+\end{table}
+
+Exact reference meets the mean target at 720 attempts with 0.0984 m, but p95 is 0.1269 m and only half the seeds pass. Noisy reports meet the mean at 3600, while their p95 narrowly misses 10 cm. No budget inside the 720--3600 gap is inferred. A mean crossing therefore does not establish consistent 10 cm absolute accuracy.
+
+\begin{samepage}
+The specified reference outage adds 0.00059 m whole-run fleet RMSE at 360 attempts, with paired interval $[-0.00130,0.00257]$ m. The affected interval is visible in the reference error (Fig.~\ref{fig:short_time}), but the small whole-run effect does not establish robustness to longer, later, repeated, or correlated outages. It also does not test delayed or biased reference reports.
+\par\end{samepage}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase2/p2g_time_profiles.pdf}
+\caption{At 360 attempted UWB exchanges: mean instantaneous errors and one sample standard deviation over seeds, sampled at 10 Hz. Lower envelopes are clipped at zero. The shaded interval applies only to the outage case. The right panel shows reference cases only; node 1's error is excluded from fleet and shape metrics.}
+\label{fig:short_time}
+\end{figure}
+
+All 100 four-node control endpoints reproduce P2E, and exact reference constraints, report counts, UWB counts, and the three-node error decomposition are verified. The conclusions remain conditional on fixed paths, known initial poses, clean ranges, an accurately specified reference covariance, and this estimator. They do not prove general observability, validate a deployed reference source, or establish that the EKF outperforms a particle filter.
